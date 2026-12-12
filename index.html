@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURELIA · 星辰与东方的私人神谕</title>
+<meta name="description" content="AURELIA — Tarot, Eastern BaZi and daily astrology, written like a letter to your day. For entertainment & self-reflection purposes only.">
+<meta name="theme-color" content="#0B0B0A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AURELIA · Celestial Tarot, Eastern BaZi & Daily Astrology">
+<meta property="og:description" content="22 engraved Major Arcana, solar-term BaZi Four Pillars, daily Eastern fortune slips & 9:16 share cards. Bilingual EN / 中文.">
+<meta property="og:url" content="https://haoranaaa.github.io/aurelia/">
+<meta property="og:image" content="https://haoranaaa.github.io/aurelia/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AURELIA · Celestial Tarot, Eastern BaZi & Daily Astrology">
+<meta name="twitter:description" content="Tarot, Eastern BaZi and daily astrology, written like a letter to your day.">
+<meta name="twitter:image" content="https://haoranaaa.github.io/aurelia/og-cover.png">
+<link rel="apple-touch-icon" href="og-cover.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0B0A'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23C5A880' stroke-width='1.2'/%3E%3Cpath d='M16 4v24M4 16h24' stroke='%23C5A880' stroke-width='.8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar" id="top">
+  <a class="brand" href="#top" aria-label="AURELIA">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1"/><path d="M16 3v26M3 16h26M7 7l18 18M25 7L7 25" stroke="currentColor" stroke-width=".5" opacity=".6"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>
+    <span>AURELIA</span>
+  </a>
+  <nav class="nav">
+    <a href="#tarot" data-i18n="nav.tarot">塔罗</a>
+    <a href="#east" data-i18n="nav.east">东方</a>
+    <a href="#zodiac" data-i18n="nav.zodiac">星象</a>
+  </nav>
+  <button class="lang" id="langToggle" type="button" aria-label="Switch language">
+    <span data-l="zh">中文</span><i>/</i><span data-l="en">EN</span>
+  </button>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-orrery" aria-hidden="true" id="orrery"></div>
+    <p class="meta hero-date" id="heroDate">&nbsp;</p>
+    <h1 class="hero-title"><span data-i18n="hero.t1">以星为墨</span><em data-i18n="hero.t2">写给今天的你</em></h1>
+    <p class="hero-sub" data-i18n="hero.sub">塔罗、东方命理与星象日运，像一封慢慢写成的信。不预言命运，只陪你把今天看清一点。</p>
+    <div class="chapters">
+      <a class="chapter" href="#tarot">
+        <span class="meta">I</span>
+        <strong data-i18n="ch.tarot">塔罗神谕</strong>
+        <small data-i18n="ch.tarotSub">二十二张大阿卡纳 · 每日一牌与三牌阵</small>
+      </a>
+      <a class="chapter" href="#east">
+        <span class="meta">II</span>
+        <strong data-i18n="ch.east">东方命盘</strong>
+        <small data-i18n="ch.eastSub">四柱八字 · 五行星图 · 每日灵签</small>
+      </a>
+      <a class="chapter" href="#zodiac">
+        <span class="meta">III</span>
+        <strong data-i18n="ch.zodiac">星象日运</strong>
+        <small data-i18n="ch.zodiacSub">十二星座今日运势 · 双人契合</small>
+      </a>
+    </div>
+  </section>
+
+  <!-- TAROT -->
+  <section class="chapter-sec" id="tarot">
+    <header class="sec-head">
+      <p class="meta">CHAPTER I · TAROT ORACLE</p>
+      <h2 data-i18n="tarot.title">塔罗神谕</h2>
+      <p class="sec-lede" data-i18n="tarot.lede">静下来，想一件你此刻真正在意的事。洗牌，然后凭直觉选牌。</p>
+    </header>
+
+    <div class="panel tarot-controls">
+      <div class="field">
+        <span class="label" data-i18n="tarot.mode">牌阵</span>
+        <div class="seg" id="tarotMode" role="tablist">
+          <button type="button" class="on" data-v="daily" data-i18n="tarot.daily">每日一牌</button>
+          <button type="button" data-v="three" data-i18n="tarot.three">三牌阵 · 过去 现在 未来</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label" data-i18n="tarot.theme">主题</span>
+        <div class="seg" id="tarotTheme">
+          <button type="button" class="on" data-v="general" data-i18n="theme.general">综合</button>
+          <button type="button" data-v="love" data-i18n="theme.love">爱情</button>
+          <button type="button" data-v="career" data-i18n="theme.career">事业</button>
+          <button type="button" data-v="wealth" data-i18n="theme.wealth">财运</button>
+        </div>
+      </div>
+      <div class="field grow">
+        <label class="label" for="wish" data-i18n="tarot.wish">心愿（可选）</label>
+        <input class="input" id="wish" maxlength="40" autocomplete="off" data-i18n-ph="tarot.wishPh" placeholder="写下一句你想问的话……">
+      </div>
+      <button class="btn primary" type="button" id="shuffleBtn" data-i18n="tarot.shuffle">开始洗牌</button>
+    </div>
+
+    <div class="tarot-stage" id="tarotStage">
+      <p class="stage-hint meta" id="stageHint" data-i18n="tarot.hintIdle">THE DECK AWAITS</p>
+      <div class="deck" id="deck"></div>
+      <div class="fan" id="fan"></div>
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div class="reading" id="tarotReading" hidden></div>
+  </section>
+
+  <!-- EAST -->
+  <section class="chapter-sec" id="east">
+    <header class="sec-head">
+      <p class="meta">CHAPTER II · EASTERN BAZI &amp; ORACLE</p>
+      <h2 data-i18n="east.title">东方命盘</h2>
+      <p class="sec-lede" data-i18n="east.lede">以出生时刻排出四柱八字，看见你身上五行的分布，与那个安静陪伴你的「东方命格原型」。</p>
+    </header>
+
+    <form class="panel bazi-form" id="baziForm" autocomplete="off">
+      <div class="field">
+        <label class="label" for="bzYear" data-i18n="east.year">出生年</label>
+        <select class="input" id="bzYear"></select>
+      </div>
+      <div class="field">
+        <label class="label" for="bzMonth" data-i18n="east.month">月</label>
+        <select class="input" id="bzMonth"></select>
+      </div>
+      <div class="field">
+        <label class="label" for="bzDay" data-i18n="east.day">日</label>
+        <select class="input" id="bzDay"></select>
+      </div>
+      <div class="field grow">
+        <label class="label" for="bzHour" data-i18n="east.hour">时辰</label>
+        <select class="input" id="bzHour"></select>
+      </div>
+      <button class="btn primary" type="submit" data-i18n="east.go">排盘</button>
+      <p class="form-note" data-i18n="east.note">按公历输入，以北京时间与节气交接计算年柱、月柱；子时分早晚，晚子时归入次日。</p>
+    </form>
+
+    <div class="bazi-result" id="baziResult" hidden></div>
+
+    <div class="oracle">
+      <header class="sub-head">
+        <p class="meta">DAILY ORACLE LOT · 灵签</p>
+        <h3 data-i18n="lot.title">东方每日灵签</h3>
+        <p data-i18n="lot.lede">闭上眼，默念心中所问，轻摇签筒，等一支签自己跳出来。</p>
+      </header>
+      <div class="oracle-body">
+        <div class="tube-wrap">
+          <div class="tube" id="tube" aria-hidden="true"></div>
+          <button class="btn primary" type="button" id="shakeBtn" data-i18n="lot.shake">诚心摇签</button>
+        </div>
+        <div class="lot" id="lotCard">
+          <p class="lot-empty" data-i18n="lot.empty">签文会出现在这里。一日一签，心诚则明。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZODIAC -->
+  <section class="chapter-sec" id="zodiac">
+    <header class="sec-head">
+      <p class="meta">CHAPTER III · ZODIAC &amp; SYNASTRY</p>
+      <h2 data-i18n="zod.title">星象日运</h2>
+      <p class="sec-lede" data-i18n="zod.lede">选择你的太阳星座，读一读今天的星语。</p>
+    </header>
+    <div class="zodiac-grid" id="zodiacGrid" role="listbox"></div>
+    <div class="zodiac-daily panel" id="zodiacDaily" hidden></div>
+
+    <div class="synastry panel">
+      <header class="sub-head left">
+        <p class="meta">SYNASTRY · 契合</p>
+        <h3 data-i18n="syn.title">双人星座契合度</h3>
+        <p data-i18n="syn.lede">选两个星座，看看你们之间的引力与摩擦。</p>
+      </header>
+      <div class="syn-form">
+        <div class="field"><label class="label" for="synA" data-i18n="syn.a">你的星座</label><select class="input" id="synA"></select></div>
+        <span class="syn-amp" aria-hidden="true">&amp;</span>
+        <div class="field"><label class="label" for="synB" data-i18n="syn.b">TA 的星座</label><select class="input" id="synB"></select></div>
+        <button class="btn primary" type="button" id="synBtn" data-i18n="syn.go">测算契合</button>
+      </div>
+      <div class="syn-result" id="synResult" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-mark">AURELIA</div>
+  <p class="disclaimer">For entertainment &amp; self-reflection purposes only · 仅供娱乐与自我探索</p>
+  <p class="meta foot-small" data-i18n="foot.small">所有内容在你的浏览器本地生成，不上传任何数据。</p>
+  <p class="meta foot-small">© 2026 AURELIA ATELIER</p>
+</footer>
+
+<!-- poster modal -->
+<div class="modal" id="posterModal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-box poster-box" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <p class="meta">9:16 · DAILY CARD</p>
+    <h3 id="posterTitle" data-i18n="poster.title">今日日签</h3>
+    <div class="poster-frame"><canvas id="posterCanvas" width="1080" height="1920"></canvas></div>
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="posterDownload" data-i18n="poster.download">下载 PNG</button>
+      <button class="btn ghost" type="button" data-close data-i18n="common.close">关闭</button>
+    </div>
+    <p class="form-note center" data-i18n="poster.note">适合小红书、朋友圈与 Instagram Story。</p>
+  </div>
+</div>
+
+<!-- paywall intent modal -->
+<div class="modal" id="payModal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-box pay-box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <div id="payForm">
+      <p class="meta">EARLY ACCESS · 2027</p>
+      <h3 id="payTitle" data-i18n="pay.mtitle">预约 2027 流年全息深度报告</h3>
+      <p class="pay-desc" data-i18n="pay.mdesc">约 40 页私人报告：十二个月的流月节奏、感情与事业的关键窗口、五行调和方案与一份写给你的年度信。</p>
+      <div class="price-opts" id="priceOpts">
+        <label class="price"><input type="radio" name="price" value="usd" checked><span><b>$9.99</b><small data-i18n="pay.usd">早鸟价 · 原价 $29</small></span></label>
+        <label class="price"><input type="radio" name="price" value="cny"><span><b>¥39</b><small data-i18n="pay.cny">早鸟价 · 原价 ¥129</small></span></label>
+      </div>
+      <label class="label" for="payEmail" data-i18n="pay.email">邮箱（可选，仅保存在本机）</label>
+      <input class="input" id="payEmail" type="email" maxlength="80" placeholder="you@example.com">
+      <button class="btn primary wide" type="button" id="paySubmit" data-i18n="pay.submit">登记早鸟意向</button>
+      <p class="form-note center" data-i18n="pay.fine">这是意向登记，不会产生任何扣费。</p>
+    </div>
+    <div id="payDone" hidden>
+      <div class="seal big" aria-hidden="true"><span>已</span><span>记</span></div>
+      <h3 data-i18n="pay.doneT">已为你保留早鸟名额</h3>
+      <p class="pay-desc" data-i18n="pay.doneD">报告开放时会优先通知你。本次仅在本机记录了意向，没有发生任何付款。</p>
+      <p class="meta center" id="payCount"></p>
+      <button class="btn ghost wide" type="button" data-close data-i18n="common.close">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script defer src="js/i18n.js"></script>
+<script defer src="js/data-tarot.js"></script>
+<script defer src="js/data-east.js"></script>
+<script defer src="js/data-zodiac.js"></script>
+<script defer src="js/tarot-svg.js"></script>
+<script defer src="js/bazi.js"></script>
+<script defer src="js/poster.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
