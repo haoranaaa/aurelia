@@ -260,6 +260,7 @@
     if (state.tarot.drawn.every(function (x) { return x.flipped; })) {
       state.tarot.phase = 'done';
       setHint('tarot.hintRead');
+      trackEvent('reading_complete', { source: 'tarot', onceKey: 'read.tarot' });
       setTimeout(function () {
         renderReading();
         var r = $('#tarotReading');
@@ -361,6 +362,7 @@
       e.preventDefault();
       state.bazi = A.BAZI.compute({ year: y.value, month: m.value, day: d.value, hour: $('#bzHour').value });
       store('bazi', { year: y.value, month: m.value, day: d.value, hour: $('#bzHour').value });
+      trackEvent('reading_complete', { source: 'bazi', onceKey: 'read.bazi' });
       renderBazi(true);
     });
     var saved = store('bazi');
@@ -488,6 +490,7 @@
         var pool = A.QIAN.filter(function (q) { return !state.lot || q.no !== state.lot.no; });
         state.lot = pool[Math.floor(Math.random() * pool.length)];
         store('lot', { day: todayKey(), no: state.lot.no });
+        trackEvent('reading_complete', { source: 'lot', onceKey: 'read.lot' });
         tube.classList.add('popped');
         setTimeout(function () { renderLot(); btn.disabled = false; btn.textContent = t('lot.again'); btn.dataset.i18n = 'lot.again'; }, 700);
       }, 1500);
@@ -601,6 +604,7 @@
       state.zodiac = b.dataset.k; store('sign', state.zodiac);
       $$('.zsign').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
       $('#synA').value = state.zodiac;
+      trackEvent('reading_complete', { source: 'zodiac', onceKey: 'read.zodiac' });
       renderZodiacDaily(true);
     });
     var saved = store('sign');
@@ -682,10 +686,97 @@
     A.Poster.render(cv, data).catch(function () { toast(t('poster.fail')); });
   }
   function downloadPoster() {
+    var kind = lastPoster ? lastPoster.kind : 'card';
+    trackEvent('poster_download', { source: kind });
     var cv = $('#posterCanvas');
-    var name = 'aurelia-' + (lastPoster ? lastPoster.kind : 'card') + '-' + todayKey() + '.png';
+    var name = 'aurelia-' + kind + '-' + todayKey() + '.png';
     A.Poster.download(cv, name).then(function () { toast(t('poster.saved')); }).catch(function () { toast(t('poster.fail')); });
   }
+
+  // ---------- telemetry & early-bird lead capture ----------
+  var DEFAULT_GOOGLE_FORM = {
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLScCGJjHztkz6T6Rmo045G6l6rNEV8ZlhbhuP4gB9YhFifNGag/formResponse',
+    fields: {
+      event: 'entry.1541324373',
+      email: 'entry.260498923',
+      price: 'entry.1562364951',
+      source: 'entry.1638401774',
+      meta: 'entry.1160523548'
+    }
+  };
+  function anonVid() {
+    var v = store('vid');
+    if (v && typeof v === 'string') return v;
+    v = Math.random().toString(36).slice(2, 10);
+    store('vid', v);
+    return v;
+  }
+  function isPublicWeb() {
+    try {
+      var h = window.location.hostname || '';
+      var p = window.location.protocol || '';
+      if (p !== 'http:' && p !== 'https:') return false;
+      if (!h || h === 'localhost' || h === '127.0.0.1' || /\.local$/i.test(h)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function trackEvent(evName, opts) {
+    opts = opts || {};
+    if (!opts.force && !isPublicWeb()) return;
+    if (opts.onceKey) {
+      try {
+        if (sessionStorage.getItem('aurelia.once.' + opts.onceKey)) return;
+        sessionStorage.setItem('aurelia.once.' + opts.onceKey, '1');
+      } catch (e) {}
+    }
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var metaObj = {
+      lang: state.lang,
+      tz: tz,
+      mob: isMobile() ? 1 : 0,
+      vid: anonVid(),
+      ref: (typeof document !== 'undefined' && document.referrer ? document.referrer : '').slice(0, 120)
+    };
+    var cfg = window.AURELIA_CONFIG || {};
+    var gf = cfg.googleForm !== undefined ? cfg.googleForm : DEFAULT_GOOGLE_FORM;
+    if (gf && gf.url && gf.fields && typeof fetch === 'function') {
+      try {
+        var params = new URLSearchParams();
+        params.set(gf.fields.event, evName);
+        if (opts.email) params.set(gf.fields.email, opts.email);
+        if (opts.price) params.set(gf.fields.price, opts.price);
+        if (opts.source) params.set(gf.fields.source, opts.source);
+        params.set(gf.fields.meta, JSON.stringify(metaObj));
+        fetch(gf.url, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: params.toString()
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    if (cfg.formEndpoint && typeof fetch === 'function' && evName === 'lead_submit') {
+      try {
+        fetch(cfg.formEndpoint, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            at: new Date().toISOString(),
+            event: evName,
+            price: opts.price || null,
+            email: opts.email || null,
+            source: opts.source || null,
+            lang: state.lang,
+            tz: tz
+          })
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+  A.trackEvent = trackEvent;
 
   // ---------- modals & paywall ----------
   function openModal(sel) { var m = $(sel); m.hidden = false; document.body.style.overflow = 'hidden'; var f = $('.x', m); if (f) f.focus({ preventScroll: true }); }
@@ -693,6 +784,7 @@
   var paySource = 'unknown';
   function openPay(src) {
     paySource = src || 'unknown';
+    trackEvent('unlock_click', { source: paySource });
     $('#payForm').hidden = false; $('#payDone').hidden = true;
     openModal('#payModal');
   }
@@ -704,16 +796,7 @@
     var list = store('intent') || [];
     list.push(record);
     store('intent', list);
-    var cfg = window.AURELIA_CONFIG || {};
-    if (cfg.formEndpoint && typeof fetch === 'function') {
-      try {
-        fetch(cfg.formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(record)
-        }).catch(function () {});
-      } catch (e) {}
-    }
+    trackEvent('lead_submit', { source: paySource, price: price, email: email || '' });
     $('#payCount').textContent = t('pay.count', { n: list.length });
     $('#payForm').hidden = true; $('#payDone').hidden = false;
   }
@@ -751,6 +834,7 @@
     initTarot(); initBazi(); initOracle(); initZodiac();
     applyLang();
     initReveal();
+    trackEvent('page_view', { source: 'landing', onceKey: 'pv' });
     $('#langToggle').addEventListener('click', function () { state.lang = state.lang === 'zh' ? 'en' : 'zh'; store('lang', state.lang); applyLang(); });
     document.addEventListener('click', function (e) {
       var p = e.target.closest('[data-poster]'); if (p) { openPoster(p.dataset.poster); return; }
